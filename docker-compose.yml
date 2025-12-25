@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  blockchain:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    command: npx hardhat node --hostname 0.0.0.0
+    ports:
+      - "8545:8545"
+    networks:
+      - vault-net
+
+  deployer:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    depends_on:
+      - blockchain
+    environment:
+      - RPC_URL=http://blockchain:8545
+    command: sh -c "npx hardhat run scripts/deploy.js --network localhost && echo 'Deployment Complete'"
+    networks:
+      - vault-net
+
+networks:
+  vault-net:
